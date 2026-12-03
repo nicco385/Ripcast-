@@ -17,15 +17,17 @@ export type HotEntry = {
 };
 
 /** Last weekly update (Melbourne date). */
-export const HOT_UPDATED = "2026-11-27";
+export const HOT_UPDATED = "2026-12-04";
 
 export const HOT: HotEntry[] = [
-  { spots: ["mornington-pier"], shoreConfirmed: true, level: "spot", species: "snapper", note: "Shore evidence: FishingMad's land-based report (23 Nov, public summary) lists Mornington Pier among the places that gave land-based anglers great snapper fishing last week.",
-    source: "FishingMad – Land Based Fishing Report", url: "https://fishingmad.com.au/fishing_reports/land-based-fishing-report-23-11-2026/", reported: "2026-11-23", expires: "2026-12-01" },
-  { spots: ["portarlington-pier"], shoreConfirmed: true, level: "spot", species: "snapper", note: "Shore evidence: Born2Fish (25 Nov) says the Portarlington rock wall by the harbour keeps giving land-based anglers excellent snapper; FishingMad's land-based summary (23 Nov) also names the Portarlington rock wall for snapper.",
-    source: "Born2Fish – weekly fishing report", url: "https://www.born2fish.com.au/fishing-reports-tips", reported: "2026-11-25", expires: "2026-12-03" },
-  { spots: ["mornington-pier", "rye-pier", "frankston-pier"], shoreConfirmed: false, area: "Mornington Peninsula piers", level: "area", species: "calamari", note: "VFA (20 Nov): piers on the Mornington Peninsula side are producing land-based snapper, pinkies and squid – jig the sandy gaps between weed beds. No particular pier named, so information only, no score boost.",
-    source: "VFA – The Pelican's Pick", url: "https://vfa.vic.gov.au/recreational-fishing/the-pelicans-pick", reported: "2026-11-20", expires: "2026-11-29" },
+  { spots: ["lagoon-pier"], shoreConfirmed: true, level: "spot", species: "snapper", note: "Shore evidence: Born2Fish's land-based section (3 Dec) says Lagoon Pier has been giving snapper after dark.",
+    source: "Born2Fish – weekly fishing report", url: "https://www.born2fish.com.au/fishing-reports-tips", reported: "2026-12-03", expires: "2026-12-11" },
+  { spots: ["rye-pier"], shoreConfirmed: true, level: "spot", species: "calamari", note: "Shore evidence: Born2Fish (3 Dec) says squid have fired up at Rye towards the pier, and land-based anglers fishing the pier at night have done very well on squid.",
+    source: "Born2Fish – weekly fishing report", url: "https://www.born2fish.com.au/fishing-reports-tips", reported: "2026-12-03", expires: "2026-12-11" },
+  { spots: ["st-kilda-pier"], shoreConfirmed: false, area: "St Kilda rock wall", level: "area", species: "snapper", note: "Born2Fish (3 Dec): land-based anglers have caught snapper after dark off the St Kilda rock wall. The app spot is the pier, not the rock wall, so information only, no score boost.",
+    source: "Born2Fish – weekly fishing report", url: "https://www.born2fish.com.au/fishing-reports-tips", reported: "2026-12-03", expires: "2026-12-11" },
+  { spots: ["queenscliff-pier"], shoreConfirmed: false, area: "Queenscliff", level: "area", species: "calamari", note: "VFA (4 Dec): Queenscliff is all about squid, with plenty of land-based chances on bright, high-contrast jigs. No pier catch named, so information only, no score boost.",
+    source: "VFA – The Pelican's Pick", url: "https://vfa.vic.gov.au/recreational-fishing/the-pelicans-pick", reported: "2026-12-04", expires: "2026-12-13" },
 ];
 
 const TZ = "Australia/Melbourne";
