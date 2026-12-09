@@ -15,6 +15,7 @@ import { ALL_LAND, seasonVal, short, km, type LandSpot } from "./where";
 import { eventsBetween, nearestStation, clock, dayKey } from "./tides";
 import { type Place } from "./lib";
 import { Ext, SpThumb, BASE } from "./ui";
+import { SpotCams } from "./camviews";
 
 const TZ = "Australia/Melbourne";
 const curMonth = () => new Date().getMonth() + 1;
@@ -126,7 +127,7 @@ export function CalendarView({ onOpen }: { onOpen: (slug: string) => void }) {
   </>;
 }
 
-export function SpotView({ spot, place, onBack, onMap, onUse, onSpecies }: { spot: LandSpot; place: Place; onBack: () => void; onMap: () => void; onUse: () => void; onSpecies: (slug: string) => void }) {
+export function SpotView({ spot, place, onBack, onMap, onUse, onSpecies, onCams }: { spot: LandSpot; place: Place; onBack: () => void; onMap: () => void; onUse: () => void; onSpecies: (slug: string) => void; onCams: () => void }) {
   void onBack;
   const i = spot.info, m = curMonth(), st = i?.fresh ? null : nearestStation(spot.lat, spot.lon), now = Date.now();
   const evs = st ? eventsBetween(st.station, now - 3 * 3600000, now + 30 * 3600000).filter((e) => e.t > now - 3 * 3600000).slice(0, 4) : [];
@@ -145,6 +146,7 @@ export function SpotView({ spot, place, onBack, onMap, onUse, onSpecies }: { spo
       {!i?.status?.closed && <a className="btn alt wide" href={`https://www.google.com/maps/search/bait+and+tackle/@${spot.lat},${spot.lon},13z`} target="_blank" rel="noreferrer">🎣 Bait &amp; tackle near here ↗</a>}
       {!i?.status?.closed && <button className="big" onClick={onUse}>Show conditions here</button>}
     </section>
+    {!i?.status?.closed && <SpotCams lat={spot.lat} lon={spot.lon} onAll={onCams} />}
     {fish.length > 0 && <section className="card"><h2>🐟 Fish here</h2>
       {fish.map(({ x, o }) => <button key={x} className="item fish-chip" onClick={() => onSpecies(x)}><SpThumb name={x} size={64} /><span><b>{speciesBySlug(x)?.name ?? short(x)}</b>{i?.hot?.includes(x) ? " ⭐" : ""}{o ? <span className="muted"> (occasional)</span> : null}<small className="block muted">{o ? AUDIT[spot.id]?.why?.[x] ?? "Only caught now and then here." : seasonLabel(x).t || ""}</small>{!o && AUDIT[spot.id]?.why?.[x] && <small className="block muted">{AUDIT[spot.id]!.why![x]}</small>}</span><span className="chev">›</span></button>)}
       {i?.other?.length ? <p className="muted small">Also caught here{i.fresh ? "" : i.src === "choc" ? " (Choc)" : " (VFA)"}: {i.other.join(", ")}.</p> : null}

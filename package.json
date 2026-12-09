@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test:target": "esbuild tests/target.test.ts --bundle --platform=node --format=cjs --outfile=/tmp/ripcast-target-test.cjs --log-level=error && node /tmp/ripcast-target-test.cjs",
     "test:fresh": "esbuild tests/fresh.test.ts --bundle --platform=node --format=cjs --outfile=/tmp/ripcast-fresh-test.cjs --log-level=error && node /tmp/ripcast-fresh-test.cjs",
-    "test": "npm run test:target && npm run test:fresh"
+    "test": "npm run test:target && npm run test:fresh && npm run test:cams",
+    "test:cams": "esbuild tests/cams.test.ts --bundle --platform=node --format=cjs --outfile=/tmp/ripcast-cams-test.cjs --log-level=error && node /tmp/ripcast-cams-test.cjs"
   },
   "dependencies": {
     "leaflet": "^1.9.4",

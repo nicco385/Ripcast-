@@ -14,7 +14,7 @@ export const SRC: Record<string, { t: string; u: string }> = {
   pvStKilda: { t: "Parks Victoria – St Kilda Pier", u: "https://www.parks.vic.gov.au/places-to-see/parks/st-kilda-pier-and-breakwater" },
   pvFrankston: { t: "Parks Victoria – Frankston Pier", u: "https://www.parks.vic.gov.au/places-to-see/sites/frankston-pier" },
   frankston: { t: "Frankston City Council – waterfront parking", u: "https://www.frankston.vic.gov.au/Things-To-Do/Frankston-Waterfront-Your-Ultimate-Summer-Destination" },
-  pvRye: { t: "Victorian Premier – Rye Pier rebuild (new deck, handrails, solar lights)", u: "https://www.premier.vic.gov.au/rye-pier-reopens-time-summer" },
+  pvRye: { t: "Parks Victoria – Rye Pier approach rebuilt with safer handrails and solar lighting (Dec 2022)", u: "https://www.parks.vic.gov.au/news/2022/12/13/05/10/a-big-year-of-projects-in-parks-right-across-victoria" },
   pvAltona: { t: "Parks Victoria – new Altona Pier", u: "https://www.parks.vic.gov.au/news/2024/01/23/00/45/new-altona-pier-open" },
   hobsons: { t: "Hobsons Bay Council – boating facilities", u: "https://www.hobsonsbay.vic.gov.au/Community/Sport-and-recreation/Foreshore-beaches-and-boating-facilities" },
   pvSeaford: { t: "Parks Victoria – Seaford Pier", u: "https://www.parks.vic.gov.au/places-to-see/sites/seaford-pier" },

@@ -8,6 +8,7 @@ import { seasonVal } from "./where";
 import { SpThumb, load, save } from "./ui";
 import { FACILITIES } from "./data/facilities";
 import type { Place } from "./lib";
+import { CamLine } from "./camviews";
 
 type Wx = Awaited<ReturnType<typeof getSpotWeather>>;
 const ICON: Record<Verdict, string> = { Great: "🔥", Good: "👍", Fair: "👌", Poor: "👎" };
@@ -144,7 +145,7 @@ export function FishingToday({ place, rain24, onOpen, onPick }: { place: Place; 
     {out?.near.far && <div className="banner warn">No fishing spots in the app within {out.near.radiusKm} km of here. The nearest is {spotLabel(out.near.nearest.spot.name)}, {Math.round(out.near.nearest.km)} km away – these picks are the closest ones.</div>}
     {!out ? <><div className="skel line" /><div className="skel line short" /></> : <>
       <div className="verdict-big"><VB v={out.verdict} /></div>
-      {top && s ? <><p className="headline">Best bet: {fishName(top.profile.name)} at {spotLabel(s.spot.name)} · {Math.round(km(place, s.spot))} km, {tonight(s.from, out.day)}{spanTxt(s.from, s.to)}.</p>{s.why && <p className="small why-line">💡 Why then: {s.why}</p>}</> : <p>No good options left today – check tomorrow in the 7-day forecast.</p>}
+      {top && s ? <><p className="headline">Best bet: {fishName(top.profile.name)} at {spotLabel(s.spot.name)} · {Math.round(km(place, s.spot))} km, {tonight(s.from, out.day)}{spanTxt(s.from, s.to)}.</p>{s.why && <p className="small why-line">💡 Why then: {s.why}</p>}<CamLine lat={s.spot.lat} lon={s.spot.lon} where={spotLabel(s.spot.name)} /></> : <p>No good options left today – check tomorrow in the 7-day forecast.</p>}
       {rain}{noWind}
       {out.plans.slice(1).map((pl) => { const x = pl.spots[0];
         return <button key={pl.profile.slug} className="item tline" onClick={() => onPick(pl.profile.slug)}>
@@ -170,6 +171,7 @@ function SpotToday({ here, place, out, area, rain, noWind, foot, onPick }: { her
         {reasons(top) && <p className="small">Why: {reasons(top)}.</p>}
         <p className="small">🪝 {top.profile.tip}</p>
         {nightNote(s) && <p className="small">{nightNote(s)}</p>}
+        <CamLine lat={here.lat} lon={here.lon} where="here" />
         {!good && <p className="small"><b>Not a great day here.</b>{better.length ? " There's a better option nearby (below)." : " Nothing nearby is clearly better today either."}</p>}
       </> : <p><b>Nothing much is in season or biting here today.</b>{better.length ? " Try a nearby option below." : " Check the 7-day forecast for a better day."}</p>}
       {rain}{noWind}

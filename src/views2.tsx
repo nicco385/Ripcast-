@@ -18,7 +18,7 @@ import { BASE, Ext, SpThumb, load, save } from "./ui";
 import { BOM_CREDIT, BOM_DISCLAIMER } from "./tideviews";
 import { seasonLabel } from "./fishviews";
 
-export function Where({ place, onSpot, onMap }: { place: Place; onSpot: (id: string) => void; onMap: () => void }) {
+export function Where({ place, onSpot, onMap, onCams }: { place: Place; onSpot: (id: string) => void; onMap: () => void; onCams: () => void }) {
   const { wx, failed } = useWx();
   const [mode, setMode] = useState<"now" | "today">("now");
   const [maxKm, setMaxKm] = useState<number>(() => load("rc-where-km", 0));
@@ -44,6 +44,7 @@ export function Where({ place, onSpot, onMap }: { place: Place; onSpot: (id: str
       <div className="seg">{[0, 30, 60, 100].map((k) => <button key={k} className={maxKm === k ? "on" : ""} onClick={() => setMaxKm(k)}>{k ? `${k} km` : "Any"}</button>)}</div>
       <p className="muted small">Distance from: <b>{fromTxt(origin.name)}</b> · <button className="linkish" onClick={gps}>use my location</button> {gpsMsg}</p>
       <button className="btn alt wide" onClick={onMap}>🗺️ See all spots on the map</button>
+      <button className="btn alt wide" onClick={onCams}>📷 Live cams around the bay</button>
     </section>
     <HotThisWeek onSpot={onSpot} />
     {failed && !wx && <div className="banner warn">{navigator.onLine ? "Can't reach the weather service right now, so spots are rated on tide, time, moon and season only." : "You're offline, so spots are rated on tide, time, moon and season only."}</div>}
@@ -83,15 +84,15 @@ export function ReportsTab() {
         {items.map((r) => <Ext key={r.u} href={r.u} cls="rep"><b>{r.t} ↗</b><small>{r.by} · {r.how}</small><small>{r.older ? "🗓️ Older report" : "📰 Dated report"} · {r.scope === "mixed" ? "Shore/boat mixed or unspecified" : "Broad-area community data"} · checked {r.checked}</small>{r.note && <small>{r.note}</small>}</Ext>)}
         {a !== "all" && NO_REPORTS[a] && <p className="muted small">{NO_REPORTS[a]}</p>}</section>; })}
     <section className="card"><h3>Also useful</h3>
-      <Ext href="http://www.bom.gov.au/australia/tides/#!/vic" cls="rep"><b>BOM tide tables ↗</b><small>Official tide predictions</small></Ext>
+      <Ext href="https://www.bom.gov.au/australia/tides/#!/vic" cls="rep"><b>BOM tide tables ↗</b><small>Official tide predictions</small></Ext>
       <p className="muted small">Tackle shops are a great source: ask what's biting when you buy bait. Please don't rely on social media groups for safety or rules – use the VFA.</p>
       <p className="muted small">Fishing guides, YouTube channels and podcasts are now on the <b>Tips & rigs</b> page (More tab).</p>
     </section>
   </>;
 }
 
-export function More({ go }: { go: (k: "log" | "rules" | "about" | "tips") => void }) {
-  const rows: [string, string, "log" | "rules" | "about" | "tips"][] = [["🧺", "Catch log – your own record", "log"], ["🪝", "Tips, videos & night fishing", "tips"], ["📏", "Rules, licence & safety", "rules"], ["ℹ️", `About ${APP_NAME}, credits & privacy`, "about"]];
+export function More({ go }: { go: (k: "log" | "rules" | "about" | "tips" | "cams") => void }) {
+  const rows: [string, string, "log" | "rules" | "about" | "tips" | "cams"][] = [["📷", "Live cams around the bay", "cams"], ["🧺", "Catch log – your own record", "log"], ["🪝", "Tips, videos & night fishing", "tips"], ["📏", "Rules, licence & safety", "rules"], ["ℹ️", `About ${APP_NAME}, credits & privacy`, "about"]];
   return <><section className="card"><h2>More</h2>{rows.map(([i, t, k]) => <button key={k} className="item moreitem" onClick={() => go(k)}><span>{i}</span><b>{t}</b><span className="chev">›</span></button>)}</section>
     <p className="muted small center">Version {APP_VERSION}</p></>;
 }
@@ -119,7 +120,7 @@ export function Rules({ onSpecies }: { onSpecies: (slug: string) => void }) {
 export function About() {
   return <section className="card" id="about"><h2>ℹ️ About {APP_NAME}</h2>
     <p className="small"><b>Privacy:</b> no accounts, ads or trackers. Your catch log and saved spots are stored only on this phone. If you allow location, it's used on the phone to sort spots by distance. To get the forecast, the spot's coordinates are sent to Open-Meteo; we never receive them. <a href={`${BASE}privacy.html`}>Full privacy policy</a></p>
-    <p className="small"><b>Disclaimer:</b> scores and spot picks are a guide only, not a guarantee. Tide times are the Bureau of Meteorology's predictions but real water levels can differ with wind and air pressure. Always check the <Ext href="http://www.bom.gov.au/vic/">Bureau of Meteorology</Ext> forecasts and warnings and the <Ext href="https://vfa.vic.gov.au/">VFA</Ext> rules before you go. Fish safely: keep off rock ledges in big swell, wear a life jacket on rocks, and never fish alone in rough conditions.</p>
+    <p className="small"><b>Disclaimer:</b> scores and spot picks are a guide only, not a guarantee. Tide times are the Bureau of Meteorology's predictions but real water levels can differ with wind and air pressure. Always check the <Ext href="https://www.bom.gov.au/vic/">Bureau of Meteorology</Ext> forecasts and warnings and the <Ext href="https://vfa.vic.gov.au/">VFA</Ext> rules before you go. Fish safely: keep off rock ledges in big swell, wear a life jacket on rocks, and never fish alone in rough conditions.</p>
     <p className="small"><b>Where the information comes from:</b> fish seasons, spot details and tips from the Victorian Fisheries Authority's Go Fishing pages and the weekly Pelican's Pick; historical movement research from VFA acoustic tracking and Nature Glenelg Trust tagging, alongside clearly labelled expert observations and older reports. Where we found no reliable source we say so. Gear sizes are general angler advice.</p>
     <p className="small"><b>Credits:</b> tides: {BOM_CREDIT} Weather & marine data by <Ext href="https://open-meteo.com/">Open-Meteo.com</Ext> (CC BY 4.0). Map data and marine park outlines © <Ext href="https://www.openstreetmap.org/copyright">OpenStreetMap</Ext> contributors (ODbL). Rules: Victorian Fisheries Authority. Fonts: Barlow Condensed and Outfit (SIL Open Font License).</p>
     <p className="muted small">{BOM_DISCLAIMER}</p>
@@ -175,14 +176,16 @@ const ResourceCard = ({ r }: { r: Resource }) => <Ext href={r.u} cls="rep"><b>{r
 
 /** Recent regional information is visible, but only confirmed shore catches can boost ratings. */
 export function HotThisWeek({ onSpot }: { onSpot: (id: string) => void }) {
-  const hot = activeHot();
+  const all = [...activeHot()].sort((a, b) => Number(b.shoreConfirmed) - Number(a.shoreConfirmed)); const [more, setMore] = useState(false);
+  const hot = more ? all : all.slice(0, 3);
   return <section className="card hot">
     <h2>📰 Reports this week</h2>
-    {!hot.some((h) => h.shoreConfirmed) && <p className="small"><b>No verified recent shore catches tied to an app spot or shore area, so no report score bonuses are active.</b></p>}
+    {!all.some((h) => h.shoreConfirmed) && <p className="small"><b>No verified recent shore catches tied to an app spot or shore area, so no report score bonuses are active.</b></p>}
     {hot.length ? <ul className="plain">{hot.map((h) => { const sp = ALL_LAND.find((x) => x.id === h.spots[0]);
       return <li key={h.url + h.species + h.spots.join()} className="small"><b>{short(h.species)} – {h.area || sp?.name || "Regional report"}</b>. {h.note} <span className="block muted">{h.shoreConfirmed ? "Confirmed shore report · small ranking boost" : "Regional information only · no score boost"}</span><Ext href={h.url}>{h.source}, {shortDate(h.reported)} ↗</Ext>
         {h.shoreConfirmed && sp && <button className="linkish block" onClick={() => onSpot(sp.id)}>Open spot guide ›</button>}</li>; })}</ul>
       : <p className="small muted">No current reports in the hand-checked list. Read the Reports tab and check publication dates.</p>}
+    {all.length > 3 && <button className="btn alt wide" onClick={() => setMore(!more)} aria-expanded={more}>{more ? "Show fewer reports ‹" : `Show ${all.length - 3} more report${all.length - 3 === 1 ? "" : "s"} ›`}</button>}
     <p className="muted small">Reviewed {shortDate(HOT_UPDATED)}. Report dates are unchanged. Items expire automatically; only unambiguous recent shore catches can boost rankings, and wind and safety always come first.</p>
   </section>;
 }

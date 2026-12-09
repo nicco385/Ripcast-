@@ -275,3 +275,9 @@ optgroup{font-weight:700}
 
 .research-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
 .research-nav button{min-height:52px;border-radius:12px;padding:10px 8px;border:1px solid #ffffff22;background:#ffffff0a;color:var(--txt);font-size:15px;line-height:1.4;text-align:left}
+
+/* v1.9.8: bigger tap targets for text links, live-cam line */
+.linkish{min-height:44px;display:inline-flex;align-items:center;padding:0}
+.hot li a,.foot a{display:inline-block;padding:8px 0}
+.hot li{padding:2px 0 6px}
+.camline{margin:6px 0}.camline a{padding:6px 0}

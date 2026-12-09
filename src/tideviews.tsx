@@ -8,7 +8,7 @@ import { dayStart, dayEnd } from "./astro";
 import { Ext } from "./ui";
 
 const TZ = "Australia/Melbourne";
-const BOM_URL = "http://www.bom.gov.au/australia/tides/";
+const BOM_URL = "https://www.bom.gov.au/australia/tides/";
 export const BOM_CREDIT = "Tide times and heights: Bureau of Meteorology tide predictions (Victorian ports), © Commonwealth of Australia. Based on Bureau of Meteorology information that has subsequently been modified (reformatted into this app).";
 export const BOM_DISCLAIMER = "Predictions are a guide only. Real water levels also depend on wind and air pressure, and the Bureau does not guarantee them. Do not use them for navigation or safety decisions – check bom.gov.au before boating or crossing bars.";
 const dayLabel = (key: string, todayKey: string) => {
