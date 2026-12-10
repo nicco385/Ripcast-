@@ -17,17 +17,19 @@ export type HotEntry = {
 };
 
 /** Last weekly update (Melbourne date). */
-export const HOT_UPDATED = "2026-12-04";
+export const HOT_UPDATED = "2026-12-11";
 
 export const HOT: HotEntry[] = [
-  { spots: ["lagoon-pier"], shoreConfirmed: true, level: "spot", species: "snapper", note: "Shore evidence: Born2Fish's land-based section (3 Dec) says Lagoon Pier has been giving snapper after dark.",
-    source: "Born2Fish – weekly fishing report", url: "https://www.born2fish.com.au/fishing-reports-tips", reported: "2026-12-03", expires: "2026-12-11" },
-  { spots: ["rye-pier"], shoreConfirmed: true, level: "spot", species: "calamari", note: "Shore evidence: Born2Fish (3 Dec) says squid have fired up at Rye towards the pier, and land-based anglers fishing the pier at night have done very well on squid.",
-    source: "Born2Fish – weekly fishing report", url: "https://www.born2fish.com.au/fishing-reports-tips", reported: "2026-12-03", expires: "2026-12-11" },
-  { spots: ["st-kilda-pier"], shoreConfirmed: false, area: "St Kilda rock wall", level: "area", species: "snapper", note: "Born2Fish (3 Dec): land-based anglers have caught snapper after dark off the St Kilda rock wall. The app spot is the pier, not the rock wall, so information only, no score boost.",
-    source: "Born2Fish – weekly fishing report", url: "https://www.born2fish.com.au/fishing-reports-tips", reported: "2026-12-03", expires: "2026-12-11" },
+  { spots: ["sorrento-pier"], shoreConfirmed: true, level: "spot", species: "calamari", note: "Shore evidence: Born2Fish's 9 Dec report says squid are still good around Sorrento, and land-based anglers have been catching them off the pier after dark.",
+    source: "Born2Fish – weekly fishing report", url: "https://www.born2fish.com.au/fishing-reports-tips", reported: "2026-12-09", expires: "2026-12-17" },
+  { spots: ["rye-pier"], shoreConfirmed: true, level: "spot", species: "calamari", note: "Shore evidence: Born2Fish (9 Dec) says both boat and land-based anglers have done well on squid at Rye, and recommends Rye Pier after dark.",
+    source: "Born2Fish – weekly fishing report", url: "https://www.born2fish.com.au/fishing-reports-tips", reported: "2026-12-09", expires: "2026-12-17" },
+  { spots: ["portarlington-pier"], shoreConfirmed: true, area: "Portarlington (land-based)", level: "area", species: "snapper", note: "Shore evidence: Born2Fish (9 Dec) says land-based anglers at Portarlington have been catching snapper (plus silver trevally), and FishingMad's 7 Dec land-based report also praises Portarlington snapper. No exact pier or wall named, so area-level.",
+    source: "Born2Fish – weekly fishing report", url: "https://www.born2fish.com.au/fishing-reports-tips", reported: "2026-12-09", expires: "2026-12-17" },
   { spots: ["queenscliff-pier"], shoreConfirmed: false, area: "Queenscliff", level: "area", species: "calamari", note: "VFA (4 Dec): Queenscliff is all about squid, with plenty of land-based chances on bright, high-contrast jigs. No pier catch named, so information only, no score boost.",
     source: "VFA – The Pelican's Pick", url: "https://vfa.vic.gov.au/recreational-fishing/the-pelicans-pick", reported: "2026-12-04", expires: "2026-12-13" },
+  { spots: ["flinders-pier"], shoreConfirmed: false, area: "Flinders", level: "area", species: "calamari", note: "Born2Fish (9 Dec): Flinders has fired up for quality squid, and the jetty is suggested for land-based anglers – but no jetty catch is reported, so information only, no score boost.",
+    source: "Born2Fish – weekly fishing report", url: "https://www.born2fish.com.au/fishing-reports-tips", reported: "2026-12-09", expires: "2026-12-17" },
 ];
 
 const TZ = "Australia/Melbourne";
