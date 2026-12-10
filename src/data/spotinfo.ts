@@ -225,7 +225,18 @@ export const EXTRA: [Spot, Info][] = [
     tips: "Cast toward the old stumps: the timber piles hold snapper and pinkies, bream and flathead, and you will lose some rigs. High tide at first and last light is the usual call. Soft plastics (3–4 in) on light jig heads, or a running-sinker or paternoster rig with pilchard, squid or silver whiting; metal lures for salmon. If the end is taken, fish in closer to the gates – anglers report good fish halfway along.",
     exposedTo: ["SE", "S", "SW"], shelteredFrom: ["NE", "N", "NW"], tideLagHours: 0 },
     { area: "east", src: "local", local: { snapper: 4 }, sources: ["bcPrinces", "fvPortMel18", "fvPortMel21", "fvPortMelbSection", "mpPrinces"],
+      notice: "There's a gate halfway along the pier. It's listed as open 6 am to 10 pm, so no late-night sessions here – Lagoon Pier along the beach is the nearby night option.",
       hazards: ["The stump field is a snag graveyard and a danger if you fall in – keep children back and don't climb on the piles.", "Wet timber is slippery. Ships working at Station Pier next door make wash.", "Watch your back-cast on a busy promenade."] }],
+
+  [{ id: "station-pier", name: "Station Pier (Port Melbourne)", kind: "pier", lat: -37.8472, lon: 144.9302, shore: "north", depth: "Not verified",
+    species: ["snapper", "sand-flathead", "silver-trevally", "australian-salmon", "garfish"], tideNote: "",
+    windNote: "Runs south into the top of the bay like Princes Pier next door: northerlies are offshore and calm; southerlies and south-westerlies put chop on the end.",
+    access: "End of Beach Street and Waterfront Place, Port Melbourne. A working cruise-ship pier run by Ports Victoria: only the southern end is open to the public, on the marked walkways, during set hours, and it shuts on listed ship and maintenance days. Limited accessible parking at the southern end; otherwise paid and street parking around Beach Street.",
+    tips: "Bite Compass: bait off the end into the deeper water for snapper and pinkies (running sinker or paternoster); soft plastics or pilchard pieces across the sand for flathead; a float and a little berley for garfish, salmon and trevally. The small jetty on the right-hand side can be good in the warmer months. Daytime only – plan around the tide inside the open hours.",
+    exposedTo: ["SE", "S", "SW"], shelteredFrom: ["NE", "N", "NW"], tideLagHours: 0 },
+    { area: "east", src: "local", sources: ["pvStation", "pvStationNews", "bcStation"],
+      notice: "Working port: open to the public only at set hours and closed on the ship and maintenance days Ports Victoria lists (a ship at the berth on its own doesn't close it). Stay on the marked walkways at the southern end and follow the security guard's directions.",
+      hazards: ["Ships berth right beside the public area – keep well clear of mooring lines and never cast near a ship.", "The deck is high above deep water – wear a lifejacket on the end in rough weather.", "Skates and rays can't be taken within 400 m of a pier (Bite Compass, VFA rule)."] }],
 
   [{ id: "lagoon-pier", name: "Lagoon Pier (Port Melbourne)", kind: "pier", lat: -37.8460, lon: 144.9388, shore: "north", depth: "Not verified",
     species: ["snapper", "sand-flathead", "australian-salmon", "gummy-shark", "silver-trevally", "garfish", "calamari"], tideNote: "",

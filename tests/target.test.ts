@@ -534,5 +534,41 @@ import { YEAR } from "../src/data/calendar";
     assert.ok(w.from >= at("2026-11-29T04:00:00+11:00") && w.to <= at("2026-11-29T10:00:00+11:00"), spanTxt(w.from, w.to, now));
   });
 }
+// v1.9.9 – gated piers: never recommend a time when the public can't be there
+{
+  const { openAt, ACCESS } = require("../src/data/access") as typeof import("../src/data/access");
+  ok("Station Pier hours follow Ports Victoria (6–8 summer, closed days, 5 Dec from 10 am)", () => {
+    assert.equal(openAt("station-pier", at("2026-12-10T05:30:00+11:00")), false);
+    assert.equal(openAt("station-pier", at("2026-12-10T12:00:00+11:00")), true);
+    assert.equal(openAt("station-pier", at("2026-12-10T20:30:00+11:00")), false);
+    assert.equal(openAt("station-pier", at("2026-12-25T12:00:00+11:00")), false);
+    assert.equal(openAt("station-pier", at("2026-12-05T09:00:00+11:00")), true);
+    assert.equal(openAt("station-pier", at("2026-12-05T11:00:00+11:00")), false);
+    assert.equal(openAt("station-pier", at("2027-06-10T16:30:00+10:00")), true);
+    assert.equal(openAt("station-pier", at("2027-06-10T17:30:00+10:00")), false);
+    assert.equal(openAt("lagoon-pier", at("2026-12-10T02:00:00+11:00")), true, "ungated spots stay 24 h");
+    assert.ok(ACCESS["station-pier"].official && !ACCESS["princes-pier"].official);
+  });
+  ok("Princes Pier gate 6 am–10 pm", () => {
+    assert.equal(openAt("princes-pier", at("2026-12-10T05:45:00+11:00")), false);
+    assert.equal(openAt("princes-pier", at("2026-12-10T21:45:00+11:00")), true);
+    assert.equal(openAt("princes-pier", at("2026-12-10T22:15:00+11:00")), false);
+  });
+  ok("Station Pier spot exists with sources", () => { const s = LAND.find((x) => x.id === "station-pier"); assert.ok(s); for (const k of ["pvStation", "pvStationNews", "bcStation"]) assert.ok(SRC[k as keyof typeof SRC]); });
+  const ids = ["princes-pier", "station-pier"];
+  for (const day of ["2026-12-10", "2026-12-25", "2027-02-10", "2027-06-16"]) for (const sp of ["snapper", "garfish", "sand-flathead", "australian-salmon"]) {
+    ok(`no closed window at gated piers – ${sp} ${day}`, () => {
+      const t0 = dayStart(day, TZ), W = wx(day, 8, 0);
+      const pl = planSpecies(sp, W, { now: t0, from: t0, to: t0 + 24 * H, within: new Set(ids), alt: true });
+      for (const x of pl?.spots ?? []) {
+        for (let t = x.from; t < x.to; t += 15 * 60000) assert.ok(openAt(x.spot.id, t + 1), `${x.spot.id} ${fmt(t, TZ)}`);
+        if (x.alt) for (let t = x.alt.from; t < x.alt.to; t += 15 * 60000) assert.ok(openAt(x.spot.id, t + 1), `alt ${x.spot.id} ${fmt(t, TZ)}`);
+      }
+      if (day === "2026-12-25") assert.ok(!(pl?.spots ?? []).some((x) => x.spot.id === "station-pier"), "closed day dropped");
+      for (const id of ids) { const s = LAND.find((x) => x.id === id)!; const r = rateSpot(s, W[id], t0, t0 + 24 * H, { now: t0 });
+        if (r) for (let t = r.from; t < r.to; t += 15 * 60000) assert.ok(openAt(id, t + 1), `where ${id} ${fmt(t, TZ)}`); }
+    });
+  }
+}
 console.log(`\n${n} checks passed`);
 

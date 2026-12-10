@@ -12,6 +12,7 @@ import { nearestStation, eventsBetween, clock, type Station } from "./tides";
 import { FACILITIES } from "./data/facilities";
 import { isOcc } from "./data/spots";
 import { hotFor, shortDate } from "./data/hotThisWeek";
+import { openAt } from "./data/access";
 
 const TZ = "Australia/Melbourne", H = 3600000;
 type WindPref = "calm" | "mid" | "stir";
@@ -162,6 +163,8 @@ export function scoreHour(p: Profile, s: LandSpot, r: Raw | undefined, t: number
 /** Score one spot at one instant (`mid`); `half` = half the length of the slot being rated (moon periods count if they overlap it). */
 export function scoreAt(p: Profile, s: LandSpot, r: Raw | undefined, mid: number, extra: { rain24?: number | null } = {}, half = H / 2) {
   const fs: Factor[] = []; let avoid = false, ceil = 100;
+  // gated spots (data/access.ts): a time when the public can't be there is never a pick
+  if (!openAt(s.id, mid)) { fs.push({ pts: -100, txt: "Closed to the public at this time", kind: "spot" }); ceil = 0; }
   // season (month-level, VFA peak tables)
   const g = GUIDES.find((x) => x.slug === p.slug)!, m = Number(lf(mid).slice(5, 7)), sv = seasonVal(p.slug, m);
   if (sv === 3) fs.push({ pts: 12, txt: "Main run season", kind: "season" });
@@ -276,7 +279,7 @@ const SOONER_WITHIN = 12;
 const LEFT_MIN = 45 * MIN;
 export function bestWindow(p: Profile, s: LandSpot, r: Raw | undefined, from: number, to: number, extra: { rain24?: number | null; now?: number } = {}) {
   from = Math.floor(from / H) * H; if (to <= from) to = from + H;
-  const now = extra.now, stillOn = (t: number) => now == null || t + H > now + LEFT_MIN;
+  const now = extra.now, stillOn = (t: number) => (now == null || t + H > now + LEFT_MIN) && openAt(s.id, t + H / 2);
   // rate every hour, skip a slot that is already nearly over, and only let a later session win if it is clearly better
   let bh = from, bs = -1, any = false;
   for (let t = from; t < to; t += H) {
@@ -284,7 +287,7 @@ export function bestWindow(p: Profile, s: LandSpot, r: Raw | undefined, from: nu
     const sc = scoreHour(p, s, r, t, extra).score;
     if (!any || (t - bh <= 2 * H ? sc > bs : sc > bs + SOONER_WITHIN)) { bs = sc; bh = t; any = true; }
   }
-  if (!any) { bh = from; bs = -1; for (let t = from; t < to; t += H) { const sc = scoreHour(p, s, r, t, extra).score; if (sc > bs) { bs = sc; bh = t; } } }
+  if (!any) { bh = from; bs = -1; for (let t = from; t < to; t += H) { if (!openAt(s.id, t + H / 2) && t + H < to) continue; const sc = scoreHour(p, s, r, t, extra).score; if (sc > bs) { bs = sc; bh = t; } } }
   const a0 = Math.max(from, bh - 3 * H), b0 = Math.min(to, bh + 4 * H);
   const sl: { t: number; v: ReturnType<typeof scoreAt> }[] = [];
   for (let t = a0; t < b0; t += Q) sl.push({ t, v: scoreAt(p, s, r, t + Q / 2, extra, Q / 2) });
@@ -309,13 +312,19 @@ export function bestWindow(p: Profile, s: LandSpot, r: Raw | undefined, from: nu
     const l = a > 0 ? sl[a - 1].v.score : -1, rr = b < sl.length - 1 ? sl[b + 1].v.score : -1;
     if (rr >= l) b++; else a--;
   }
+  // never stretch a window into time when the spot is shut (gates, port hours)
+  while (a < b && !openAt(s.id, sl[a].t + Q / 2)) a++;
+  while (b > a && !openAt(s.id, sl[b].t + Q / 2)) b--;
+  for (let k = a; k <= b; k++) if (!openAt(s.id, sl[k].t + Q / 2)) { if (k - a >= b - k) { b = k - 1; break; } a = k + 1; }
+  const closed = !openAt(s.id, sl[a].t + Q / 2);
   const winFrom = sl[a].t, winTo = sl[b].t + Q;
   // if this window is already nearly over, look again at what's still ahead (dawn, later tonight)
   if (now != null && winTo <= now + LEFT_MIN) {
     const next = Math.ceil((now + LEFT_MIN) / H) * H;
     if (next < to && next > from) return bestWindow(p, s, r, next, to, extra);
   }
-  return { from: winFrom, to: winTo, peak: sl[pi].t, v: sl[pi].v, wf: windowFactors(sl.slice(a, b + 1).map((x) => x.v.factors), sl[pi].v.factors, winFrom, winTo) };
+  const pk = pi >= a && pi <= b ? pi : a;
+  return { closed, from: winFrom, to: winTo, peak: sl[pk].t, v: sl[pk].v, wf: windowFactors(sl.slice(a, b + 1).map((x) => x.v.factors), sl[pk].v.factors, winFrom, winTo) };
 }
 /** Factors that describe a whole window (for the "why" line): the best light, tide and moon reason anywhere inside it,
  *  so the text names the tide turn / sunset / moon period that is actually in the window. Other factors come from the peak. */
@@ -337,7 +346,7 @@ function windowFactors(all: Factor[][], peak: Factor[], from: number, to: number
 export function altWindow(p: Profile, s: LandSpot, r: Raw | undefined, from: number, to: number, main: { from: number; to: number; v: { score: number } }, extra: { rain24?: number | null; now?: number } = {}) {
   const gaps: [number, number][] = [[from, main.from - 30 * MIN], [main.to + 30 * MIN, to]];
   let best: ReturnType<typeof bestWindow> | null = null;
-  for (const [a, b] of gaps) { if (b - a < H) continue; const w = bestWindow(p, s, r, Math.ceil(a / H) * H, b, extra); if (w.to <= b + Q && (!best || w.v.score > best.v.score + 2)) best = w; } // nearly level: keep the earlier one (evening before after-midnight)
+  for (const [a, b] of gaps) { if (b - a < H) continue; const w = bestWindow(p, s, r, Math.ceil(a / H) * H, b, extra); if (!w.closed && w.to <= b + Q && (!best || w.v.score > best.v.score + 2)) best = w; } // nearly level: keep the earlier one (evening before after-midnight)
   return best && best.v.score >= main.v.score - 6 && best.v.score >= 65 ? { from: best.from, to: best.to, score: best.v.score, why: reasonFor(p, best.wf) } : null;
 }
 /** The end of a "fishing day": 2 am the next morning, so Today / Rest of today include the evening and night session. */
@@ -396,14 +405,15 @@ export function planSpecies(slug: string, wx: Wx, o: { now?: number; from?: numb
   if (o.within) spots = spots.filter((s) => o.within!.has(s.id));
   if (o.origin && o.maxKm) { const near = spots.filter((s) => km(o.origin!, s) <= o.maxKm!); if (near.length) spots = near; }
   const noWind = !wx || !spots.some((s) => wx[s.id]?.t.includes(keyOf(from)) || wx[s.id]?.t.includes(keyOf(to - H)));
-  const plans: SpotPlan[] = spots.map((s) => {
+  const plans: SpotPlan[] = spots.map((s): SpotPlan | null => {
     const r = wx?.[s.id];
     const extra = { rain24: o.rain24, now };
     const bw = bestWindow(p, s, r, from, to, extra), v = bw.v, best = v.score;
+    if (bw.closed) return null;
     return { spot: s, score: best, verdict: verdictOf(best), from: bw.from, to: bw.to, peak: bw.peak, factors: v.factors, avoid: v.avoid, dist: o.origin ? km(o.origin, s) : null, windTxt: v.windTxt, tideTxt: v.tideTxt, why: reasonFor(p, bw.wf), alt: o.alt ? altWindow(p, s, r, from, to, bw, extra) : null };
   // Occasional-catch spots (data/audit.ts) always rank below regular spots, so they are never the top pick
   // while a regular spot exists – even on days when their wind shelter scores them higher.
-  }).sort((x, y) => Number(isOcc(x.spot, p.slug)) - Number(isOcc(y.spot, p.slug)) || y.score - x.score || (x.dist ?? 0) - (y.dist ?? 0));
+  }).filter((x): x is SpotPlan => x !== null).sort((x, y) => Number(isOcc(x.spot, p.slug)) - Number(isOcc(y.spot, p.slug)) || y.score - x.score || (x.dist ?? 0) - (y.dist ?? 0));
   if (!plans.length) return null;
   const top = plans[0]; let verdict = top.verdict;
   if (noWind && (verdict === "Great" || verdict === "Good")) verdict = "Fair";
@@ -447,7 +457,7 @@ export function rateSpot(s: LandSpot, r: Raw | undefined, from: number, to: numb
   let best: SpotRating | null = null;
   for (const p of ps) {
     const bw = bestWindow(p, s, r, from, to, o), v = bw.v, sc = v.score;
-    if (best && sc <= best.score) continue;
+    if (bw.closed || (best && sc <= best.score)) continue;
     const noWind = !r || !r.t.includes(keyOf(bw.peak));
     best = { spot: s, profile: p, score: sc, verdict: noWind && sc >= 65 ? "Fair" : verdictOf(sc), from: bw.from, to: bw.to, peak: bw.peak, factors: v.factors, avoid: v.avoid, windTxt: v.windTxt, tideTxt: v.tideTxt, noWind, why: reasonFor(p, bw.wf) };
   }

@@ -16,6 +16,7 @@ import { eventsBetween, nearestStation, clock, dayKey } from "./tides";
 import { type Place } from "./lib";
 import { Ext, SpThumb, BASE } from "./ui";
 import { SpotCams } from "./camviews";
+import { ACCESS, openAt } from "./data/access";
 
 const TZ = "Australia/Melbourne";
 const curMonth = () => new Date().getMonth() + 1;
@@ -139,6 +140,7 @@ export function SpotView({ spot, place, onBack, onMap, onUse, onSpecies, onCams 
       <p className="muted small">{i ? AREAS[i.area].name : ""} · {spot.type} · {Math.round(km(place, spot))} km from {place.name}</p>
       {i?.status?.closed && <div className="banner danger">⛔ Closed. {i.status.note}<br /><Ext href={i.status.url}>Official update ↗</Ext> <small>(as of {i.status.asOf})</small> <StaleNote checked={i.status.asOf} what="closure" /></div>}
       {i?.notice && <div className="banner warn">⚠️ {i.notice}</div>}
+      <HoursCard id={spot.id} />
       {spot.id === "mervs-reef" ? <p className="small">✅ Fish list from the Victorian Fisheries Authority. Access: Choc's local knowledge (about 40–60 m out, within casting distance) plus the VFA (about 62 m from the break wall). Depth and reef layout from The Scuba Doctor.</p> : i?.fresh && i.src === "choc" ? <p className="small">🎣 <b>Choc's spot – local knowledge.</b> These fish come from Choc's own fishing here, backed by VFA stocking records and Parks Victoria. A freshwater spot – <b>no tides here</b>.</p> : i?.fresh ? <p className="small">Fish list from VFA stocking records, Parks Victoria and FishingMad. A freshwater spot – <b>no tides here</b>.</p> : i?.src === "vfa" ? <p className="small">✅ Fish list and tips from the Victorian Fisheries Authority.</p> : i?.src === "choc" ? <p className="small">🎣 <b>Choc's spot – local knowledge.</b> These fish come from Choc's own fishing here. Wind, safety and access notes come from the sources at the bottom of the page.</p> : <p className="muted small">Fish list checked against VFA regional guides, FishingMad and local reports (Oct 2026) – not an official VFA list.</p>}
       {!i?.status?.closed && <div className="row btns">
         <a className="btn" href={`https://www.google.com/maps/dir/?api=1&destination=${spot.lat},${spot.lon}`} target="_blank" rel="noreferrer">🚗 Directions</a>
@@ -197,4 +199,18 @@ function FacilitiesCard({ id }: { id: string }) {
     <p className="muted small">"Not known" means we couldn't confirm it in an official or trusted source, so we haven't guessed. Toilet hours can change – some close at night. Checked {FAC_CHECKED}.</p>
     <details className="small"><summary>Where this comes from</summary>{fa.src.map((k) => <p key={k}><Ext href={SRC[k].u}>{SRC[k].t} ↗</Ext></p>)}</details>
   </section>;
+}
+
+/** Opening hours for gated spots (data/access.ts), with where they came from. */
+export function HoursCard({ id }: { id: string }) {
+  const a = ACCESS[id]; if (!a) return null;
+  const open = openAt(id, Date.now());
+  return <div className="card">
+    <h3>🕒 Opening hours</h3>
+    <p><b className={open ? "good" : "bad"}>{open ? "Open now" : "Closed right now"}</b> · {a.official ? "from the official page" : "not confirmed officially"}</p>
+    <p>{a.rule}</p>
+    {a.extra && <p className="muted small">{a.extra}</p>}
+    <p className="small">Source{a.src.length > 1 ? "s" : ""}: {a.src.map((x, k) => <span key={x.u}>{k ? " · " : ""}<Ext href={x.u}>{x.t}</Ext></span>)} <span className="muted">(checked {a.checked})</span></p>
+    <p className="muted small">The best-time picks in Choc's Spot only ever suggest times inside these hours.</p>
+  </div>;
 }
