@@ -10,8 +10,8 @@ export const AUDIT: Record<string, Audit> = {
     calamari: "Forum regulars: squid here are 'not very productive' – the odd one in clear water (Fishing Victoria forum).",
     "black-bream": "Not in FishingMad's or Bite Compass's St Kilda lists." } },
   "middle-brighton": { add: ["garfish", "king-george-whiting"], occ: ["silver-trevally"], why: {
-    garfish: "Bite Compass and FishingMad (Brighton breakwall) list garfish.", "king-george-whiting": "Bite Compass and FishingMad (Brighton breakwall).",
-    "silver-trevally": "Only FishingMad's breakwall guide mentions them." } },
+    garfish: "Garfish are caught from the open pier section and the inner low landing. Listed by Bite Compass (Middle Brighton Pier guide) and by FishingMad's Brighton breakwall guide – some of these reports date from before the 2020 closure or refer to the closed breakwall. The breakwall is closed and fenced off.", "king-george-whiting": "King George whiting are caught from the open pier section and the inner low landing. Listed by Bite Compass (Middle Brighton Pier guide) and by FishingMad's Brighton breakwall guide – some of these reports date from before the 2020 closure or refer to the closed breakwall. The breakwall is closed and fenced off.",
+    "silver-trevally": "Only FishingMad's Brighton breakwall guide mentions them, and that guide refers to the breakwall, which is now closed and fenced off. Fish from the open pier section and the inner low landing only." } },
   "kerferd-pier": { add: ["sand-flathead", "snapper", "garfish"], occ: ["calamari"], why: {
     "sand-flathead": "VFA hot spot; FishingMad lists flathead.", snapper: "FishingMad: pinkies and snapper are the main summer target; forum anglers (2019) have caught many snapper here, halfway along the left side on an incoming tide with a southerly. Local favourite.", garfish: "FishingMad list.",
     calamari: "Not in FishingMad's Kerferd list; only old forum posts of the odd squid. Murky inner-bay water." } },
