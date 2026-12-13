@@ -31,9 +31,9 @@ export const PROFILES: Profile[] = [
   { slug: "snapper", name: "Snapper", wind: "stir", light: { day: -2, dd: 12, night: 12 }, tide: ["high", "change"],
     tip: "Running sinker rig, 4/0–6/0 circle hook, fresh pilchard, squid or silver whiting. A little berley helps. Experts' tip: last light and the end of the tide are prime; leave the rod in the holder and let the fish hook itself (Lee Rayner).",
     why: "VFA: morning or late afternoon, a few hours either side of high tide. Anglers report windy days help from the shore (snapper move into the shallows when it is rough), and evenings and after dark suit bigger fish.", note: { tide: "snapper feed on the tide change", light: "snapper come in close at low light" } },
-  { slug: "king-george-whiting", name: "King George whiting", wind: "calm", light: { day: 5, dd: 10, night: 2 }, tide: ["rising", "high"],
+  { slug: "king-george-whiting", name: "King George whiting", wind: "mid", light: { day: 5, dd: 10, night: 2 }, tide: ["rising", "high"],
     tip: "Light paternoster or small running sinker, size 4–6 hook, fresh pipi or bass yabby. Cast to sand patches between weed. If the bite gets tough, switch to fresh pipi or mussel (Brett Reed).",
-    why: "VFA: morning or late afternoon, a few hours either side of high tide, onto sand patches between weed. Light gear and calm water make the light bites easier to feel.", note: { tide: "whiting feed over the sand on the run-in", light: "whiting bite well at the change of light" } },
+    why: "VFA: morning or late afternoon, a few hours either side of high tide, onto sand patches between weed. Light gear makes the light bites easier to feel. They suit light-to-moderate wind: a little chop and colour gives these shy fish cover (Daiwa Australia; Canberra Times), but strong chop or dirty water puts them off (Get A Nibble, Bite Compass).", note: { tide: "whiting feed over the sand on the run-in", light: "whiting bite well at the change of light" } },
   { slug: "calamari", name: "Squid (calamari)", wind: "calm", clear: true, light: { day: 4, dd: 10, night: 0 }, nightPier: true, tide: ["rising"],
     tip: "Size 2.5–3.5 prawn-style jig. Cast, let it sink, then lift and let it fall. Clear water; pier lights at night.",
     why: "VFA: day or night under pier lights; the run-in (rising) tide is best. Squid hunt by sight, so clear water matters – strong onshore wind and heavy rain cloud the water.", note: { tide: "squid hunt on the clean run-in water", light: "squid hunt at dawn and dusk" } },
@@ -46,9 +46,9 @@ export const PROFILES: Profile[] = [
   { slug: "sand-flathead", name: "Sand flathead", wind: "mid", light: { day: 8, dd: 6, night: -6 }, tide: ["high"],
     tip: "Paternoster rig or a soft plastic dragged slowly over sand. Pilchard, whitebait, prawn or squid on a 2/0–4/0 hook.",
     why: "VFA: can be caught through the day, a few hours either side of high tide, over sand.", note: { tide: "flathead ambush bait on the moving tide", light: "flathead feed through the day" } },
-  { slug: "black-bream", name: "Black bream", wind: "calm", light: { day: 2, dd: 10, night: 6 }, tide: ["rising", "high"],
+  { slug: "black-bream", name: "Black bream", wind: "mid", light: { day: 2, dd: 10, night: 6 }, tide: ["rising", "high"],
     tip: "Light gear, small ball sinker, size 2–6 hook. Bass yabby, prawn, sandworm or scrub worm close to structure.",
-    why: "VFA: morning or late afternoon, a few hours either side of high tide. Bream are shy, so quiet, calmer conditions and light line help.", note: { tide: "bream push up on the run-in", light: "bream feed at low light" } },
+    why: "VFA: morning or late afternoon, a few hours either side of high tide. Bream are shy, so light line helps; a light breeze and a little chop give them cover and move the bait, but a strong blow makes it hard to fish (Ben Caddaye, Canberra Times – estuary flats).", note: { tide: "bream push up on the run-in", light: "bream feed at low light" } },
   { slug: "silver-trevally", name: "Silver trevally", wind: "mid", light: { day: 5, dd: 8, night: 0 }, tide: ["high"],
     tip: "Float or paternoster close to the pylons, size 2–2/0 hook, pipi, pilchard or squid. A little berley brings them up.",
     why: "VFA: morning or late afternoon, a few hours either side of high tide, close to pylons and structure.", note: { tide: "trevally feed round the pylons on the tide", light: "trevally feed at the change of light" } },
@@ -84,6 +84,8 @@ export const profile = (slug: string) => PROFILES.find((p) => p.slug === slug);
 export const spotsFor = (slug: string) => LAND.filter((s) => s.species.includes(slug));
 
 export type Factor = { pts: number; txt: string; kind: "wind" | "wave" | "light" | "tide" | "moon" | "season" | "spot" | "rain"; short?: string; /** the exact time of the event it refers to (tide turn, sunrise/sunset) */ at?: number };
+/** The rain heads-up for a card (a 0-point factor, so it isn't in the good/bad lists): showers or a rain chance with no real penalty. */
+export const rainNote = (fs: Factor[]) => fs.find((f) => f.kind === "rain" && f.pts === 0 && !f.txt.startsWith("After rain"));
 export type Wx = Record<string, Raw> | null;
 export type SpotPlan = {
   spot: LandSpot; score: number; verdict: Verdict; from: number; to: number; peak: number; factors: Factor[];
@@ -138,6 +140,8 @@ function windFactor(p: Profile, s: LandSpot, w: number, dir: number, prevMaxOn: 
 }
 
 const MIN = 60000;
+/** Wind speed (knots) from which rain stops being a nuisance and starts to count against a session. */
+export const RAIN_WIND_KN = 15;
 /** 1 inside [a, b], easing to 0 over `fade` either side. */
 const ramp = (t: number, a: number, b: number, fade: number) => t >= a && t <= b ? 1 : t < a ? Math.max(0, 1 - (a - t) / fade) : Math.max(0, 1 - (t - b) / fade);
 /** Light at an instant. Dawn bite: an hour before sunrise to 30 min after; dusk bite: 30 min before sunset to an hour after
@@ -204,10 +208,16 @@ export function scoreAt(p: Profile, s: LandSpot, r: Raw | undefined, mid: number
       windTxt = `${Math.round(w)} kn from the ${c8(dir)}`;
       const wave = r.wave.length ? r.wave[i] : null, rel = relWind(s, dir);
       if (wave != null && ((s.type === "rocks" && wave >= 1.5 && rel !== "sheltered") || (wave >= 2.5 && rel === "onshore" && s.type !== "estuary"))) { avoid = true; fs.push({ pts: -30, txt: `Big waves (${wave.toFixed(1)} m) – stay off the rocks and edges`, kind: "wave" }); }
-      const rain = r.rain?.[i] ?? null, pop = r.pop?.[i] ?? null;
-      if (rain != null && rain >= 1) { fs.push({ pts: -18, txt: `Rain (${rain.toFixed(1)} mm in the hour)`, kind: "rain" }); ceil = Math.min(ceil, 60); }
-      else if ((rain != null && rain >= 0.2) || (pop != null && pop >= 60)) { fs.push({ pts: -12, txt: `Showers or drizzle likely${pop != null ? ` (${pop}% chance)` : ""}`, kind: "rain" }); ceil = Math.min(ceil, 74); }
-      else if (pop != null && pop >= 40) fs.push({ pts: -3, txt: `Chance of a shower (${pop}%)`, kind: "rain" });
+      // Rain (Choc, 13 Dec 2026): showers and drizzle don't put fish off and anglers have raincoats, so a shower chance is shown as a heads-up
+      // (0 points, no cap). A real downpour still costs something, and rain with a strong wind (15 kn or more) keeps a meaningful penalty:
+      // it is cold, wet and hard to hold a line. mm in the hour: under 1 drizzle/showers, 1–2.5 steady, 2.5–7.6 moderate, over 7.6 heavy (BoM bands).
+      const rain = r.rain?.[i] ?? null, pop = r.pop?.[i] ?? null, mm = rain ?? 0, windy = w >= RAIN_WIND_KN, chance = pop != null ? ` (${pop}% chance)` : "";
+      const wet = (pts: number, txt: string, cap?: number) => { fs.push({ pts, txt, kind: "rain" }); if (cap != null) ceil = Math.min(ceil, cap); };
+      if (mm >= 7.6) windy ? wet(-22, `Heavy rain (${mm.toFixed(1)} mm in the hour) with a ${Math.round(w)} kn wind – wet, cold and hard to fish`, 49) : wet(-10, `Heavy rain (${mm.toFixed(1)} mm in the hour) – a downpour, so a raincoat and patience`, 64);
+      else if (mm >= 2.5) windy ? wet(-18, `Rain (${mm.toFixed(1)} mm in the hour) with a ${Math.round(w)} kn wind – wet and hard to fish`, 60) : wet(-4, `Moderate rain (${mm.toFixed(1)} mm in the hour) – bring a raincoat`);
+      else if (mm >= 1) windy ? wet(-18, `Rain (${mm.toFixed(1)} mm in the hour) with a ${Math.round(w)} kn wind – wet and hard to fish`, 60) : wet(0, `Steady rain (${mm.toFixed(1)} mm in the hour) – bring a raincoat`);
+      else if (mm >= 0.2 || (pop != null && pop >= 60)) windy ? wet(-12, `Showers or drizzle likely${chance} with a ${Math.round(w)} kn wind`, 74) : wet(0, `Showers or drizzle likely${chance} – bring a raincoat`);
+      else if (pop != null && pop >= 40) wet(0, `Chance of a shower (${pop}%) – a raincoat is handy`);
       if (p.clear && rel === "onshore" && w >= 15) fs.push({ pts: -6, txt: "Rough water is usually murky – hard for sight feeders", kind: "wind" });
     }
   }
@@ -273,7 +283,7 @@ const Q = 15 * MIN;
  *  1) Rate every hour to find the best part of the day. 2) Re-rate that part in 15-minute steps (tide turn, sunrise/sunset and
  *  moon periods are exact times, not hour blocks). 3) The window is the run of 15-minute steps around the peak that stay within
  *  a few points of it – at least 1 hour, at most 3 – so it lines up with the tide turn / dawn / dusk shown on the chart.
- *  A later session (more than 2 hours on) must beat an earlier one by more than a typical shower penalty (SOONER_WITHIN),
+ *  A later session (more than 2 hours on) must beat an earlier one by more than SOONER_WITHIN (12 points – about one rain-with-wind penalty, or a heavy-rain one),
  *  so a slightly higher score late tonight or after midnight doesn't hide a good dawn a few hours away. Hours with under 45 minutes left are skipped when `now` is set. */
 const SOONER_WITHIN = 12;
 const LEFT_MIN = 45 * MIN;
@@ -503,12 +513,14 @@ export function dayOutlook(wx: Wx, day: string, o: { now?: number; origin: { lat
   const top = plans[0];
   // a wet day stays a wet day: if most daylight hours look showery, the day can't rate above Fair
   // (or if 5 mm or more is forecast between 7am and 7pm)
+  // Choc (13 Dec 2026): showers and drizzle alone don't make a bad day – an hour only counts as wet when it is steady rain (1 mm or more)
+  // or any rain with a strong wind (RAIN_WIND_KN).
   let wet = 0, hrs = 0, mm = 0; const sp = top?.spots[0]?.spot, r = sp && wx?.[sp.id];
-  if (r) for (let t = Math.max(from, ds + 7 * H); t < ds + 19 * H; t += H) { const i = r.t.indexOf(keyOf(t)); if (i < 0) continue; hrs++; mm += r.rain?.[i] ?? 0; if ((r.pop?.[i] ?? 0) >= 60 || (r.rain?.[i] ?? 0) >= 0.2) wet++; }
+  if (r) for (let t = Math.max(from, ds + 7 * H); t < ds + 19 * H; t += H) { const i = r.t.indexOf(keyOf(t)); if (i < 0) continue; hrs++; mm += r.rain?.[i] ?? 0; const w = r.wind[i] ?? 0; if ((r.rain?.[i] ?? 0) >= 1 || (w >= RAIN_WIND_KN && ((r.pop?.[i] ?? 0) >= 60 || (r.rain?.[i] ?? 0) >= 0.2))) wet++; }
   const showery = (hrs >= 4 && wet / hrs >= 0.6) || (hrs >= 2 && mm >= 5);
-  // a drizzly day (any real chance of rain from 5am to 9pm) can be Good but never Great – the moon can't lift it
+  // a showery day with a strong wind (rain chance of 50% or more at 15 kn or more, 5am to 9pm) can be Good but never Great – the moon can't lift it
   let damp = false;
-  if (r) for (let t = Math.max(from, ds + 5 * H); t < ds + 21 * H; t += H) { const i = r.t.indexOf(keyOf(t)); if (i < 0) continue; if ((r.pop?.[i] ?? 0) >= 50 || (r.rain?.[i] ?? 0) >= 0.2) { damp = true; break; } }
+  if (r) for (let t = Math.max(from, ds + 5 * H); t < ds + 21 * H; t += H) { const i = r.t.indexOf(keyOf(t)); if (i < 0) continue; if ((r.wind[i] ?? 0) >= RAIN_WIND_KN && ((r.pop?.[i] ?? 0) >= 50 || (r.rain?.[i] ?? 0) >= 0.2)) { damp = true; break; } }
   let verdict: Verdict = top ? top.verdict : "Poor";
   if (showery && (verdict === "Great" || verdict === "Good")) verdict = "Fair";
   else if (damp && verdict === "Great") verdict = "Good";

@@ -13,7 +13,7 @@ import { TideCard, TidesView } from "./tideviews";
 import { MoonCard, SolunarView } from "./moonviews";
 import { TargetPicker, TargetView, FishingToday, VB, useWx } from "./targetviews";
 import { InstallPrompt } from "./install";
-import { rainLast24, dayOutlook, spanTxt, type DayOutlook } from "./target";
+import { rainLast24, rainNote, dayOutlook, spanTxt, type DayOutlook } from "./target";
 import { FishTab, SpeciesView, CalendarView, SpotView } from "./fishviews";
 import { Where, ReportsTab, More, Rules, About, TipsView } from "./views2";
 import { Log } from "./catchlog";
@@ -291,8 +291,8 @@ function Week({ f, place, rain24 }: { f: Forecast; place: Place; rain24: number 
           {top && s && <div className="small">🎯 Best: <b>{top.profile.name}</b> at {s.spot.name}, {spanTxt(s.from, s.to)}</div>}
           {top && s?.why && <div className="small muted">💡 {s.why}</div>}
           {open === i && o && <>
-            {s && <ul className="reasons">{s.factors.filter((x) => x.pts !== 0).sort((a, b) => Math.abs(b.pts) - Math.abs(a.pts)).slice(0, 5).map((x) => <li key={x.txt}>{x.pts > 0 ? "👍" : "👎"} {x.txt}</li>)}</ul>}
-            {o.showery ? <p className="small">🌧️ Rain likely for much of the day, so it can't rate above Fair.</p> : o.damp && o.verdict === "Good" ? <p className="small">🌦️ Some rain about, so the day rates Good at best.</p> : null}
+            {s && <ul className="reasons">{s.factors.filter((x) => x.pts !== 0).sort((a, b) => Math.abs(b.pts) - Math.abs(a.pts)).slice(0, 5).map((x) => <li key={x.txt}>{x.pts > 0 ? "👍" : "👎"} {x.txt}</li>)}{rainNote(s.factors) && <li>☔ {rainNote(s.factors)!.txt}</li>}</ul>}
+            {o.showery ? <p className="small">🌧️ Steady rain, or rain with a strong wind, for much of the day, so it can't rate above Fair.</p> : o.damp && o.verdict === "Good" ? <p className="small">🌦️ Rain with a strong wind about, so the day rates Good at best.</p> : null}
             {o.noWind && <p className="muted small">No spot wind forecast for this day yet – rated on tide, time, moon and season only.</p>}
             <div className="muted small">Sunrise {hhmm(d.sunrise)} · Sunset {hhmm(d.sunset)}</div></>}
           {open !== i && <div className="muted small">Tap for details</div>}

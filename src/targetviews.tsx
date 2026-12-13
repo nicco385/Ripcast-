@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { getSpotWeather, peekSpotWeather, km, fromTxt, spotAt, spotLabel, type LandSpot } from "./where";
 import { isOcc } from "./data/spots";
 import { AREAS } from "./data/spotinfo";
-import { PROFILES, planSpecies, dayOutlook, whenWord, spotsFor, spanTxt, nearSpots, NEAR_KM, betterNearby, type Plan, type SpotPlan, type Verdict, type DayOutlook } from "./target";
+import { PROFILES, rainNote, planSpecies, dayOutlook, whenWord, spotsFor, spanTxt, nearSpots, NEAR_KM, betterNearby, type Plan, type SpotPlan, type Verdict, type DayOutlook } from "./target";
 import { fmt } from "./astro";
 import { seasonVal } from "./where";
 import { SpThumb, load, save } from "./ui";
@@ -58,7 +58,7 @@ function SpotCard({ s, i, onSpot, label }: { s: SpotPlan; i: number; onSpot: (id
     {s.why && <p className="small why-line">💡 {s.why}</p>}
     <p className="small muted">{[s.windTxt && `Wind then: ${s.windTxt}`, s.tideTxt && `Tide: ${s.tideTxt}`].filter(Boolean).join(" · ")}</p>
     {nightNote(s) && <p className="small neg">{nightNote(s)}</p>}
-    <ul className="why">{pos.map((f) => <li key={f.txt} className="pos">✅ {f.txt}</li>)}{neg.map((f) => <li key={f.txt} className="neg">⚠️ {f.txt}</li>)}</ul>
+    <ul className="why">{pos.map((f) => <li key={f.txt} className="pos">✅ {f.txt}</li>)}{neg.map((f) => <li key={f.txt} className="neg">⚠️ {f.txt}</li>)}{rainNote(s.factors) && <li key="rainnote" className="rain-note">☔ {rainNote(s.factors)!.txt}</li>}</ul>
     <div className="row btns"><button className="btn alt" onClick={() => onSpot(s.spot.id)}>Spot guide ›</button>
       <a className="btn" href={`https://www.google.com/maps/dir/?api=1&destination=${s.spot.lat},${s.spot.lon}`} target="_blank" rel="noreferrer">🚗 Directions</a></div>
   </section>;
@@ -136,7 +136,7 @@ export function FishingToday({ place, rain24, onOpen, onPick }: { place: Place; 
   }, 0); return () => clearTimeout(id); }, [wx, loading, place.lat, place.lon, rain24, day, here]);
   const foot = <><button className="btn alt wide" onClick={onOpen}>🎯 Target a different fish ›</button>
     <p className="muted small">Rated on wind, waves, rain, tide, time, moon and season{here ? "" : ` at spots within about ${NEAR_KM} km by road (not across the bay or the Heads)`} – the same engine as everywhere else in the app. A guide only.</p></>;
-  const rain = out && (out.showery ? <p className="small">🌧️ Rain is likely for much of the day.</p> : out.damp ? <p className="small">🌦️ Some rain about – pick a dry window.</p> : null);
+  const rain = out && (out.showery ? <p className="small">🌧️ Steady rain, or rain with a strong wind, for much of the day.</p> : out.damp ? <p className="small">🌦️ Some rain with a strong wind about – pick a calmer window.</p> : null);
   const noWind = out?.noWind && <p className="muted small">No wind forecast right now – this uses tide, time, moon and season only.</p>;
   if (here) return <SpotToday here={here} place={place} out={out} area={area} rain={rain} noWind={noWind} foot={foot} onPick={onPick} />;
   const top = out?.plans[0], s = top?.spots[0];

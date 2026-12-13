@@ -84,16 +84,62 @@ const best12 = Math.max(...["snapper", "calamari", "silver-trevally", "black-bre
 ok("Today rating = best Target-a-fish result (same engine)", () => assert.ok(d12.score >= best12 && d12.plans[0].spots[0].score === d12.score));
 ok("Where rating for a spot matches Target a fish for its best fish", () => { const s = LAND.find((x) => x.id === "st-kilda-pier")!; const r = rateSpot(s, W12[s.id], d12.from, d12.to)!; const pl = planSpecies(r.profile.slug, W12, { now: oct, from: d12.from, to: d12.to, within: new Set([s.id]) })!; assert.equal(r.score, pl.spots[0].score); });
 
-// 13. Rain: a showery day can't be Great or Good, even near the full moon
-function wetWx(day: string): Record<string, Raw> { const w = wx(day, 6, 0); for (const k in w) { w[k].pop = w[k].t.map(() => 75); w[k].rain = w[k].t.map(() => 0.4); } return w; }
+// 13. Rain (changed 13 Dec 2026 at Choc's request): showers and drizzle are a heads-up only; steady rain or rain with a strong wind still counts
+function wetWx(day: string, wind: number | ((h: number) => number) = 6, dir = 0, pop = 75, rain = 0.4): Record<string, Raw> { const w = wx(day, wind, dir); for (const k in w) { w[k].pop = w[k].t.map(() => pop); w[k].rain = w[k].t.map(() => rain); } return w; }
 const fullMoonDay = "2026-10-26";
-const dry = dayOutlook(wx(fullMoonDay, 6, 0), fullMoonDay, { now: at("2026-10-26T05:00:00+11:00"), origin });
-const wet = dayOutlook(wetWx(fullMoonDay), fullMoonDay, { now: at("2026-10-26T05:00:00+11:00"), origin });
-ok("drizzly full-moon day → Fair or worse, and below the dry day", () => { assert.match(wet.verdict, /Fair|Poor/); assert.ok(wet.showery); assert.ok(wet.score < dry.score); });
-const heavy = (() => { const w = wx(fullMoonDay, 6, 0); for (const k in w) w[k].rain = w[k].t.map(() => 3); return dayOutlook(w, fullMoonDay, { now: at("2026-10-26T05:00:00+11:00"), origin }); })();
-ok("steady rain → Poor or Fair", () => assert.match(heavy.verdict, /Fair|Poor/));
-const damp = (() => { const w = wx(fullMoonDay, 6, 0); for (const k in w) { w[k].pop = w[k].t.map(() => 0); w[k].rain = w[k].t.map(() => 0); const i = w[k].t.findIndex((t) => t.endsWith("T15:00")); if (i >= 0) { w[k].pop![i] = 65; } } return dayOutlook(w, fullMoonDay, { now: at("2026-10-26T05:00:00+11:00"), origin }); })();
-ok("one drizzly afternoon on a full-moon day → Good at best, never Great", () => { assert.match(dry.verdict, /Great|Good/); assert.notEqual(damp.verdict, "Great"); assert.ok(damp.damp); assert.ok(damp.score <= dry.score); });
+const nowFM = at("2026-10-26T05:00:00+11:00");
+const dry = dayOutlook(wx(fullMoonDay, 6, 0), fullMoonDay, { now: nowFM, origin });
+const wet = dayOutlook(wetWx(fullMoonDay), fullMoonDay, { now: nowFM, origin });
+ok("drizzly, light-wind full-moon day rates the same as the dry day (showers don't put the fish off)", () => { assert.equal(wet.score, dry.score); assert.equal(wet.verdict, dry.verdict); assert.ok(!wet.showery && !wet.damp); });
+const dryW = dayOutlook(wx(fullMoonDay, 18, 0), fullMoonDay, { now: nowFM, origin });
+const wetW = dayOutlook(wetWx(fullMoonDay, 18, 0), fullMoonDay, { now: nowFM, origin });
+ok("drizzle with an 18 kn wind all day → Fair or worse and below the dry windy day", () => { assert.match(wetW.verdict, /Fair|Poor/); assert.ok(wetW.showery); assert.ok(wetW.score < dryW.score); });
+const heavy = (() => { const w = wx(fullMoonDay, 6, 0); for (const k in w) w[k].rain = w[k].t.map(() => 3); return dayOutlook(w, fullMoonDay, { now: nowFM, origin }); })();
+ok("steady rain all day → Poor or Fair", () => assert.match(heavy.verdict, /Fair|Poor/));
+const damp = (() => { const w = wx(fullMoonDay, (h) => (h === 15 ? 18 : 6), 0); for (const k in w) { w[k].pop = w[k].t.map(() => 0); w[k].rain = w[k].t.map(() => 0); const i = w[k].t.findIndex((t) => t.endsWith("T15:00")); if (i >= 0) { w[k].pop![i] = 65; } } return dayOutlook(w, fullMoonDay, { now: nowFM, origin }); })();
+ok("one showery, windy afternoon on a full-moon day → never Great", () => { assert.match(dry.verdict, /Great|Good/); assert.notEqual(damp.verdict, "Great"); assert.ok(damp.damp); });
+{
+  const kp = profile("garfish")!, ks = LAND.find((x) => x.id === "kerferd-pier")!, day = "2026-12-14", t = at("2026-12-14T09:00:00+11:00");
+  const sc = (W: Record<string, Raw>) => scoreHour(kp, ks, W[ks.id], t);
+  const base = sc(wx(day, 5, 0)), shower = sc(wetWx(day, 5, 0, 64, 0.1)), drizzleOnly = sc(wetWx(day, 5, 0, 20, 0.3));
+  const rainF = (r: ReturnType<typeof sc>) => r.factors.find((f) => f.kind === "rain");
+  ok("Kerferd garfish with a 64% shower chance and light wind: same score, no cap, and a raincoat line (Choc's case)", () => {
+    assert.equal(shower.score, base.score); assert.equal(drizzleOnly.score, base.score);
+    assert.equal(rainF(shower)?.pts, 0); assert.match(rainF(shower)!.txt, /64% chance.*raincoat/);
+    assert.ok(!shower.factors.some((f) => f.kind === "rain" && f.pts < 0));
+  });
+  ok("a 45% chance of a shower is also just a note", () => { const r = sc(wetWx(day, 5, 0, 45, 0)); assert.equal(r.score, base.score); assert.equal(rainF(r)?.pts, 0); });
+  ok("steady rain (1.5 mm/h) in light wind costs nothing; moderate (4 mm/h) a little; a downpour (9 mm/h) more but is capped at Fair", () => {
+    assert.equal(sc(wetWx(day, 5, 0, 90, 1.5)).score, base.score);
+    const mod = sc(wetWx(day, 5, 0, 90, 4)); assert.equal(rainF(mod)?.pts, -4); assert.equal(mod.score, base.score - 4);
+    const hv = sc(wetWx(day, 5, 0, 95, 9)); assert.equal(rainF(hv)?.pts, -10); assert.ok(hv.score <= 64 && hv.score < mod.score);
+  });
+  ok("rain with a strong wind keeps a real penalty, and is worse than the same rain in light wind", () => {
+    const wShower = sc(wetWx(day, 16, 0, 64, 0.1)), wBase = sc(wx(day, 16, 0)); assert.equal(rainF(wShower)?.pts, -12); assert.ok(wShower.score <= wBase.score - 12 || wShower.score <= 74);
+    const wSteady = sc(wetWx(day, 16, 0, 90, 1.5)); assert.equal(rainF(wSteady)?.pts, -18); assert.ok(wSteady.score <= 49);
+    const wHeavy = sc(wetWx(day, 16, 0, 95, 9)); assert.equal(rainF(wHeavy)?.pts, -22); assert.ok(wHeavy.score <= 49);
+  });
+  ok("after-rain bonus and murky-river logic still work", () => {
+    const mp2 = profile("mulloway")!, ms2 = LAND.find((x) => x.id === "kerferd-pier")!;
+    assert.ok(scoreHour(mp2, ms2, wx(day, 5, 0)[ms2.id], t, { rain24: 15 }).factors.some((f) => /After rain/.test(f.txt)));
+    const cp = profile("calamari")!, est = LAND.find((x) => x.type === "estuary" || x.type === "river")!;
+    assert.ok(scoreHour(cp, est, wx(day, 5, 0)[est.id], t, { rain24: 12 }).factors.some((f) => /river water likely dirty/.test(f.txt)));
+  });
+}
+
+// 13b. Wind by species (13 Dec 2026 review): whiting and bream cope with a little chop (Daiwa Australia; Ben Caddaye, Canberra Times); garfish, squid stay calm-water fish
+{
+  const ks = LAND.find((x) => x.id === "kerferd-pier")!, day = "2026-12-14", t = at("2026-12-14T09:00:00+11:00");
+  const onshore = ks.facing ?? 270;
+  const windPts = (slug: string, kn: number) => scoreHour(profile(slug)!, ks, wx(day, kn, onshore)[ks.id], t).factors.filter((f) => f.kind === "wind").reduce((a, f) => a + f.pts, 0);
+  ok("12 kn blowing in: whiting and bream are marked down less than garfish and squid", () => {
+    for (const mild of ["king-george-whiting", "black-bream"]) for (const fussy of ["garfish", "calamari"]) assert.ok(windPts(mild, 12) > windPts(fussy, 12), `${mild} vs ${fussy}`);
+  });
+  ok("wind preferences: whiting and bream mid; garfish, squid calm; snapper and salmon like a blow", () => {
+    for (const [s, w] of [["king-george-whiting", "mid"], ["black-bream", "mid"], ["garfish", "calm"], ["calamari", "calm"], ["snapper", "stir"], ["australian-salmon", "stir"], ["sand-flathead", "mid"]]) assert.equal(profile(s)!.wind, w, s);
+    assert.ok(windPts("snapper", 18) > 0 && windPts("australian-salmon", 14) > 0 && windPts("garfish", 18) < 0);
+  });
+}
 
 // 13. Species audit (21 Oct 2026): occasional species are labelled and never a top pick
 import { SPOTS } from "../src/data/spots";
@@ -512,12 +558,12 @@ import { YEAR } from "../src/data/calendar";
     assert.match(s.why, /Dawn|sunrise|run-in/i);
     assert.ok(s.to <= at("2026-11-29T10:00:00+11:00"));
   });
-  ok("a clearly better dusk still beats a heavily rained-out dawn", () => {
+  ok("a clearly better dusk still beats a dawn with a downpour (9 mm/h)", () => {
     const heavy = (() => {
       const out: Record<string, Raw> = {};
       for (const id of Object.keys(W)) {
         const r = W[id], rain = r.rain!.slice(), pop = r.pop!.slice();
-        r.t.forEach((k, i) => { if (/T0[45]:00$/.test(k) || /T0[56]/.test(k) && k.includes("2026-11-29")) { rain[i] = 2; pop[i] = 90; } });
+        r.t.forEach((k, i) => { if (/T0[45]:00$/.test(k) || /T0[56]/.test(k) && k.includes("2026-11-29")) { rain[i] = 9; pop[i] = 90; } });
         out[id] = { ...r, rain, pop };
       }
       return out;
