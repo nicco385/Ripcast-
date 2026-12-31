@@ -17,21 +17,15 @@ export type HotEntry = {
 };
 
 /** Last weekly update (Melbourne date). */
-export const HOT_UPDATED = "2026-12-25";
+export const HOT_UPDATED = "2027-01-01";
 
 export const HOT: HotEntry[] = [
-  { spots: ["portarlington-pier"], shoreConfirmed: true, level: "spot", species: "snapper", note: "Shore evidence: Born2Fish's 23 Dec land-based notes say the Portarlington wall has been producing the odd snapper, along with salmon (the app spot covers the harbour rock wall).",
-    source: "Born2Fish – weekly fishing report", url: "https://www.born2fish.com.au/fishing-reports-tips", reported: "2026-12-23", expires: "2026-12-31" },
-  { spots: ["st-leonards-pier"], shoreConfirmed: true, level: "spot", species: "calamari", note: "Shore evidence: Born2Fish (23 Dec, land-based) says St Leonards Pier is producing squid after dark for anglers fishing from the shore.",
-    source: "Born2Fish – weekly fishing report", url: "https://www.born2fish.com.au/fishing-reports-tips", reported: "2026-12-23", expires: "2026-12-31" },
-  { spots: ["sorrento-pier"], shoreConfirmed: true, level: "spot", species: "calamari", note: "Shore evidence: Born2Fish (23 Dec) says Sorrento Pier has been producing squid for land-based anglers, with afternoon and evening sessions worth a look.",
-    source: "Born2Fish – weekly fishing report", url: "https://www.born2fish.com.au/fishing-reports-tips", reported: "2026-12-23", expires: "2026-12-31" },
-  { spots: ["stony-point-pier"], shoreConfirmed: true, level: "spot", species: "calamari", note: "Shore evidence: Born2Fish (23 Dec, Western Port land-based section) says squid are being caught from Stony Point Pier on night sessions, for anglers without a boat.",
-    source: "Born2Fish – weekly fishing report", url: "https://www.born2fish.com.au/fishing-reports-tips", reported: "2026-12-23", expires: "2026-12-31" },
-  { spots: ["flinders-pier"], shoreConfirmed: false, area: "Flinders", level: "area", species: "calamari", note: "Born2Fish (23 Dec, Western Port land-based section): Flinders Pier has good squid fishing, especially at night. No jetty catch is described, so information only, no score boost.",
-    source: "Born2Fish – weekly fishing report", url: "https://www.born2fish.com.au/fishing-reports-tips", reported: "2026-12-23", expires: "2026-12-31" },
-  { spots: ["patterson-shore"], shoreConfirmed: false, area: "Patterson Lakes", level: "area", species: "black-bream", note: "VFA (18 Dec): big bream around the jetties and walls of Patterson Lakes on soft plastics or prawns. Shore or boat not stated and no exact spot, so information only, no score boost.",
-    source: "VFA – The Pelican's Pick", url: "https://vfa.vic.gov.au/recreational-fishing/the-pelicans-pick", reported: "2026-12-18", expires: "2026-12-27" },
+  { spots: ["mornington-pier"], shoreConfirmed: true, level: "spot", species: "yellowtail-kingfish", note: "Shore evidence: Born2Fish (30 Dec) names Mornington Pier as the place where yellowtail kingfish were caught. The same passage mentions shore fishing from the Mount Martha rocks.",
+    source: "Born2Fish – weekly fishing report", url: "https://www.born2fish.com.au/fishing-reports-tips", reported: "2026-12-30", expires: "2027-01-08" },
+  { spots: ["mornington-pier"], shoreConfirmed: true, level: "spot", species: "calamari", note: "Shore evidence: Born2Fish (30 Dec) names Mornington Pier as the place where squid were caught. The same passage mentions shore fishing from the Mount Martha rocks.",
+    source: "Born2Fish – weekly fishing report", url: "https://www.born2fish.com.au/fishing-reports-tips", reported: "2026-12-30", expires: "2027-01-08" },
+  { spots: ["mornington-pier"], shoreConfirmed: true, level: "spot", species: "garfish", note: "Shore evidence: Born2Fish (30 Dec) names Mornington Pier as the place where garfish were caught. The same passage mentions shore fishing from the Mount Martha rocks.",
+    source: "Born2Fish – weekly fishing report", url: "https://www.born2fish.com.au/fishing-reports-tips", reported: "2026-12-30", expires: "2027-01-08" },
 ];
 
 const TZ = "Australia/Melbourne";
